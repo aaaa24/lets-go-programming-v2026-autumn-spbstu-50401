@@ -13,7 +13,11 @@ import (
 
 //go:generate mockery --name WiFiHandle --testonly --quiet --outpkg wifi_test --output .
 
+var errInterfaces = errors.New("interfaces unavailable")
+
 func TestGetAddresses(t *testing.T) {
+	t.Parallel()
+
 	first := net.HardwareAddr{2, 0, 0, 0, 0, 1}
 	second := net.HardwareAddr{2, 0, 0, 0, 0, 2}
 
@@ -29,11 +33,13 @@ func TestGetAddresses(t *testing.T) {
 			expected:   []net.HardwareAddr{first, second},
 		},
 		{name: "no interfaces", expected: []net.HardwareAddr{}},
-		{name: "interfaces error", expectedErr: errors.New("interfaces unavailable")},
+		{name: "interfaces error", expectedErr: errInterfaces},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			handle := NewWiFiHandle(t)
 			handle.On("Interfaces").Return(tc.interfaces, tc.expectedErr).Once()
 
@@ -45,6 +51,8 @@ func TestGetAddresses(t *testing.T) {
 }
 
 func TestGetNames(t *testing.T) {
+	t.Parallel()
+
 	testCases := []struct {
 		name        string
 		interfaces  []*wifi.Interface
@@ -57,11 +65,13 @@ func TestGetNames(t *testing.T) {
 			expected:   []string{"wlan0", "wlan1"},
 		},
 		{name: "no interfaces", expected: []string{}},
-		{name: "interfaces error", expectedErr: errors.New("interfaces unavailable")},
+		{name: "interfaces error", expectedErr: errInterfaces},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			handle := NewWiFiHandle(t)
 			handle.On("Interfaces").Return(tc.interfaces, tc.expectedErr).Once()
 
